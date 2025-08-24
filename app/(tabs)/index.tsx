@@ -1,75 +1,163 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Dimensions,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+const { width } = Dimensions.get("window");
 
 export default function HomeScreen() {
+  const [tasksCount, setTasksCount] = useState(5);
+  const [songsCount, setSongsCount] = useState(3);
+
+  const orbitAnim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(orbitAnim, {
+        toValue: 1,
+        duration: 4000,
+        useNativeDriver: true,
+      })
+    ).start();
+  }, []);
+
+  const rotate = orbitAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "360deg"],
+  });
+
+  const animatedTasks = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(animatedTasks, {
+      toValue: tasksCount,
+      duration: 1000,
+      useNativeDriver: false,
+    }).start();
+  }, [tasksCount]);
+
+  const animatedSongs = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(animatedSongs, {
+      toValue: songsCount,
+      duration: 1000,
+      useNativeDriver: false,
+    }).start();
+  }, [songsCount]);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <View style={styles.container}>
+      <View style={styles.orbitContainer}>
+        <Animated.View
+          style={[
+            styles.planet,
+            { transform: [{ rotate: rotate }, { translateX: 60 }] },
+          ]}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
+        <Text style={styles.welcomeText}>Welcome to PLUTO ASSIGNMENT</Text>
+      </View>
+
+      <View style={styles.cards}>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Tasks</Text>
+          <Animated.Text style={styles.cardCount}>
+            {animatedTasks.interpolate({
+              inputRange: [0, tasksCount],
+              outputRange: ["0", tasksCount.toString()],
             })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+          </Animated.Text>
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Songs</Text>
+          <Animated.Text style={styles.cardCount}>
+            {animatedSongs.interpolate({
+              inputRange: [0, songsCount],
+              outputRange: ["0", songsCount.toString()],
+            })}
+          </Animated.Text>
+        </View>
+      </View>
+
+      <View style={styles.buttons}>
+        <Pressable style={styles.btn}>
+          <Text style={styles.btnText}>Go to Explore</Text>
+        </Pressable>
+        <Pressable style={styles.btn}>
+          <Text style={styles.btnText}>Go to Music</Text>
+        </Pressable>
+        <Pressable style={styles.btn}>
+          <Text style={styles.btnText}>Go to To-Do</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#0B1E36",
+    alignItems: "center",
+    paddingTop: 60,
   },
-  stepContainer: {
-    gap: 8,
+  orbitContainer: {
+    alignItems: "center",
+    marginBottom: 40,
+    height: 150,
+    justifyContent: "center",
+  },
+  planet: {
+    width: 20,
+    height: 20,
+    backgroundColor: "#FFD700",
+    borderRadius: 10,
+    position: "absolute",
+  },
+  welcomeText: {
+    color: "#fff",
+    fontSize: 22,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+  cards: {
+    flexDirection: "row",
+    marginBottom: 50,
+  },
+  card: {
+    backgroundColor: "#1B3B5B",
+    padding: 20,
+    borderRadius: 16,
+    marginHorizontal: 10,
+    alignItems: "center",
+    width: width * 0.35,
+  },
+  cardTitle: {
+    color: "#ccc",
+    fontSize: 14,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  cardCount: {
+    color: "#fff",
+    fontSize: 28,
+    fontWeight: "bold",
+  },
+  buttons: {
+    width: "100%",
+    alignItems: "center",
+  },
+  btn: {
+    backgroundColor: "#2F95DC",
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    borderRadius: 10,
+    marginVertical: 6,
+  },
+  btnText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 16,
   },
 });
